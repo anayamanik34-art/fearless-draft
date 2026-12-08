@@ -3,6 +3,14 @@
 A League of Legends **Fearless Draft** organizer for the Sky's The Limit 2026 (Cloud9 x JetBrains) hackathon.
 Built with React, TypeScript, Vite and Tailwind CSS.
 
+## What it does
+
+- Pick a Best of 3 or Best of 5 series and name the two teams.
+- Each game follows the standard pro draft order: 3 bans each, 3 picks, 2 more bans each, 2 more picks (20 steps).
+- **Fearless rule:** a champion picked in any earlier game is locked (🔒) for both teams for the rest of the series. Bans reset every game.
+- Search champions by name (`khazix` finds Kha'Zix; press Enter when only one matches). Undo, skip a ban, swap sides.
+- The series is saved in your browser, so refreshing the page keeps it.
+
 ## Run it
 
 ```

@@ -1,0 +1,102 @@
+// Keeps the series in React state and saves it in the browser (localStorage),
+// so a refresh doesn't lose the draft.
+import { useEffect, useState } from 'react'
+import {
+  DRAFT_ORDER,
+  NO_BAN,
+  newGame,
+  newSeries,
+  nextStepIndex,
+  seriesWinner,
+  unavailableChampions,
+  type Series,
+  type TeamKey,
+} from './rules'
+
+const STORAGE_KEY = 'fearless-draft:series:v1'
+
+function load(): Series {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY)
+    if (raw) {
+      const s = JSON.parse(raw) as Series
+      if (Array.isArray(s.games) && s.games.length > 0) return s
+    }
+  } catch {
+    // Broken saved data: start fresh.
+  }
+  return newSeries()
+}
+
+export function useSeries() {
+  const [series, setSeries] = useState<Series>(load)
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(series))
+  }, [series])
+
+  const game = series.games[series.currentGame]
+
+  // Earlier games are read-only: changing them could break the Fearless locks of later games.
+  const isLatest = series.currentGame === series.games.length - 1
+
+  function updateGame(fn: (g: typeof game) => typeof game) {
+    setSeries((s) => {
+      if (s.currentGame !== s.games.length - 1) return s
+      return { ...s, games: s.games.map((g, i) => (i === s.currentGame ? fn(g) : g)) }
+    })
+  }
+
+  return {
+    series,
+    game,
+    isLatest,
+    stepIndex: nextStepIndex(game),
+
+    choose(champion: string) {
+      const i = nextStepIndex(game)
+      if (i === -1) return
+      if (champion !== NO_BAN && unavailableChampions(series, series.currentGame).has(champion)) return
+      if (champion === NO_BAN && DRAFT_ORDER[i].kind !== 'ban') return
+      updateGame((g) => ({ ...g, actions: g.actions.map((a, j) => (j === i ? champion : a)) }))
+    },
+
+    undo() {
+      const next = nextStepIndex(game)
+      const last = next === -1 ? DRAFT_ORDER.length - 1 : next - 1
+      if (last < 0) return
+      updateGame((g) => ({ ...g, winner: null, actions: g.actions.map((a, j) => (j === last ? null : a)) }))
+    },
+
+    swapSides() {
+      updateGame((g) => ({ ...g, blueTeam: g.blueTeam === 'A' ? 'B' : 'A' }))
+    },
+
+    setWinner(team: TeamKey | null) {
+      updateGame((g) => ({ ...g, winner: team }))
+    },
+
+    /** Start the next game. The loser of this game gets blue side by default (they can swap). */
+    nextGame() {
+      setSeries((s) => {
+        const cur = s.games[s.currentGame]
+        if (!cur.winner || seriesWinner(s)) return s
+        if (s.currentGame < s.games.length - 1) return { ...s, currentGame: s.currentGame + 1 }
+        const loser: TeamKey = cur.winner === 'A' ? 'B' : 'A'
+        return { ...s, games: [...s.games, newGame(loser)], currentGame: s.currentGame + 1 }
+      })
+    },
+
+    goToGame(index: number) {
+      setSeries((s) => (index >= 0 && index < s.games.length ? { ...s, currentGame: index } : s))
+    },
+
+    renameTeam(team: TeamKey, name: string) {
+      setSeries((s) => ({ ...s, teamNames: { ...s.teamNames, [team]: name } }))
+    },
+
+    reset(bestOf: 3 | 5) {
+      setSeries((s) => ({ ...newSeries(bestOf), teamNames: s.teamNames }))
+    },
+  }
+}

@@ -1,13 +1,198 @@
+import { useMemo } from 'react'
+import { ChampionGrid } from './components/ChampionGrid'
+import { TeamPanel } from './components/TeamPanel'
+import {
+  DRAFT_ORDER,
+  NO_BAN,
+  seriesWinner,
+  teamOnSide,
+  unavailableChampions,
+  winsFor,
+  type TeamKey,
+} from './draft/rules'
+import { useSeries } from './draft/useSeries'
+
+const btn = 'rounded-md border border-slate-600 px-3 py-1 text-sm hover:bg-slate-800'
+
 function App() {
+  const s = useSeries()
+  const { series, game, stepIndex, isLatest } = s
+  const names = series.teamNames
+  const step = stepIndex === -1 ? null : DRAFT_ORDER[stepIndex]
+  const draftDone = step === null
+  const champWinner = seriesWinner(series)
+
+  const unavailable = useMemo(() => unavailableChampions(series, series.currentGame), [series])
+  const fearlessPool = [...unavailable].filter(([, u]) => u.reason === 'fearless')
+
+  const blue = teamOnSide(game, 'blue')
+  const red = teamOnSide(game, 'red')
+
   return (
-    <main className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center p-8">
-      <div className="max-w-xl text-center space-y-4">
-        <h1 className="text-4xl font-bold tracking-tight">Fearless Draft</h1>
-        <p className="text-slate-400">
-          A League of Legends Fearless Draft organizer. Champions picked in earlier games of a
-          series are locked for the rest of it.
-        </p>
-        <p className="text-sm text-emerald-400">Tailwind is working if this line is green.</p>
+    <main className="min-h-screen bg-slate-950 text-slate-100">
+      <div className="mx-auto max-w-7xl p-4 md:p-6 space-y-5">
+        {/* Header: title, team names, series format */}
+        <header className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">Fearless Draft</h1>
+            <p className="text-sm text-slate-400">
+              Champions picked in earlier games are locked for the rest of the series.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {(['A', 'B'] as TeamKey[]).map((t) => (
+              <input
+                key={t}
+                value={names[t]}
+                onChange={(e) => s.renameTeam(t, e.target.value)}
+                aria-label={`Team ${t} name`}
+                className="w-36 rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-sm"
+              />
+            ))}
+            <select
+              value={series.bestOf}
+              aria-label="Series length"
+              onChange={(e) => {
+                const bo = Number(e.target.value) as 3 | 5
+                if (confirm(`Start a new Best of ${bo} series? The current series will be cleared.`)) s.reset(bo)
+              }}
+              className="rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-sm"
+            >
+              <option value={3}>Best of 3</option>
+              <option value={5}>Best of 5</option>
+            </select>
+            <button
+              onClick={() => confirm('Clear this series and start over?') && s.reset(series.bestOf)}
+              className="rounded-lg border border-slate-700 px-3 py-1.5 text-sm hover:bg-slate-800"
+            >
+              New series
+            </button>
+          </div>
+        </header>
+
+        {/* Score and game tabs */}
+        <nav className="flex flex-wrap items-center gap-3">
+          <span className="text-lg font-semibold">
+            {names.A} {winsFor(series, 'A')} – {winsFor(series, 'B')} {names.B}
+          </span>
+          <div className="flex flex-wrap gap-1">
+            {Array.from({ length: series.bestOf }, (_, i) => {
+              const g = series.games[i]
+              return (
+                <button
+                  key={i}
+                  disabled={!g}
+                  onClick={() => s.goToGame(i)}
+                  className={[
+                    'rounded-md px-3 py-1 text-sm border',
+                    i === series.currentGame ? 'border-amber-400 bg-amber-400/10' : 'border-slate-700',
+                    g ? 'hover:bg-slate-800' : 'opacity-30 cursor-not-allowed',
+                  ].join(' ')}
+                >
+                  Game {i + 1}
+                  {g?.winner && <span className="text-slate-400"> · {names[g.winner]}</span>}
+                </button>
+              )
+            })}
+          </div>
+          {champWinner && (
+            <span className="rounded-md bg-emerald-500/15 border border-emerald-500 px-3 py-1 text-sm text-emerald-300">
+              🏆 {names[champWinner]} wins the series
+            </span>
+          )}
+        </nav>
+
+        {!isLatest && (
+          <p className="rounded-lg border border-slate-700 bg-slate-900 px-4 py-2 text-sm text-slate-300">
+            You're looking at an earlier game, so it can't be changed.{' '}
+            <button className="underline" onClick={() => s.goToGame(series.games.length - 1)}>
+              Go to the current game
+            </button>
+          </p>
+        )}
+
+        {/* Whose turn it is, plus actions */}
+        <div className="rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 flex flex-wrap items-center gap-3">
+          {step ? (
+            <p className="font-medium">
+              <span className={step.side === 'blue' ? 'text-sky-300' : 'text-rose-300'}>
+                {names[teamOnSide(game, step.side)]}
+              </span>{' '}
+              to {step.kind} ({step.kind} {step.slot}) · step {stepIndex + 1} of {DRAFT_ORDER.length}
+            </p>
+          ) : (
+            <p className="font-medium">Draft complete. Who won Game {series.currentGame + 1}?</p>
+          )}
+
+          <div className="ml-auto flex flex-wrap gap-2">
+            {isLatest && step?.kind === 'ban' && (
+              <button onClick={() => s.choose(NO_BAN)} className={btn}>
+                Skip ban
+              </button>
+            )}
+            {isLatest && stepIndex === 0 && (
+              <button onClick={s.swapSides} className={btn}>
+                Swap sides
+              </button>
+            )}
+            {isLatest && stepIndex !== 0 && (
+              <button onClick={s.undo} className={btn}>
+                Undo
+              </button>
+            )}
+            {isLatest &&
+              draftDone &&
+              (['A', 'B'] as TeamKey[]).map((t) => (
+                <button
+                  key={t}
+                  onClick={() => s.setWinner(game.winner === t ? null : t)}
+                  className={`rounded-md border px-3 py-1 text-sm ${
+                    game.winner === t ? 'border-emerald-500 bg-emerald-500/15' : 'border-slate-600 hover:bg-slate-800'
+                  }`}
+                >
+                  {names[t]} won
+                </button>
+              ))}
+            {game.winner && !champWinner && (
+              <button
+                onClick={s.nextGame}
+                className="rounded-md bg-amber-500 text-slate-950 font-semibold px-3 py-1 text-sm hover:bg-amber-400"
+              >
+                {isLatest ? 'Next game →' : 'Go forward →'}
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Board: blue | champions | red */}
+        <div className="grid gap-4 lg:grid-cols-[16rem_1fr_16rem]">
+          <TeamPanel side="blue" teamName={names[blue]} game={game} stepIndex={isLatest ? stepIndex : -1} />
+          <ChampionGrid
+            unavailable={unavailable}
+            teamNames={names}
+            disabled={!isLatest || draftDone}
+            onChoose={s.choose}
+          />
+          <TeamPanel side="red" teamName={names[red]} game={game} stepIndex={isLatest ? stepIndex : -1} />
+        </div>
+
+        {/* Fearless pool */}
+        <section className="rounded-lg border border-slate-800 p-4">
+          <h2 className="font-semibold mb-2">🔒 Locked by Fearless ({fearlessPool.length})</h2>
+          {fearlessPool.length === 0 ? (
+            <p className="text-sm text-slate-500">
+              Nothing yet. Champions picked in this game get locked from the next game on.
+            </p>
+          ) : (
+            <ul className="flex flex-wrap gap-1.5 text-sm">
+              {fearlessPool.map(([c, u]) => (
+                <li key={c} className="rounded bg-slate-800 px-2 py-0.5 text-slate-300">
+                  {c} <span className="text-slate-500">G{u.reason === 'fearless' ? u.game : ''}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       </div>
     </main>
   )
