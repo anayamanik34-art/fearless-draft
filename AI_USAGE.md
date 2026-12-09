@@ -24,6 +24,7 @@ options are turned off in WebStorm (Settings > Appearance & Behavior > System Se
 | 2026-12-09 | Junie | Added the Riot Games disclaimer notice to the page footer. |
 | 2026-12-09 | Junie | Added saved per-team colours and applied them to team names, panel borders and scores. |
 | 2026-12-09 | Junie | Added a series history showing completed games, winners, picks and bans. |
+| 2026-12-09 | Junie | Added built-in Node tests for draft order, sides, scoring, pick history and Fearless availability rules. |
 | 2026-12-09 | Claude Code | Added the "Comfort picks lost to Fearless" tracker, and checked that all 173 champion picture links from Junie's work load. |
 
 ## What worked well / what didn't
