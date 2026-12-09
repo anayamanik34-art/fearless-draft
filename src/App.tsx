@@ -12,6 +12,8 @@ import {
 } from './draft/rules'
 import { useSeries } from './draft/useSeries'
 import { findTeam, useStats } from './draft/useStats'
+import { suggest } from './draft/suggest'
+import { Suggestions } from './components/Suggestions'
 
 const btn = 'rounded-md border border-slate-600 px-3 py-1 text-sm hover:bg-slate-800'
 
@@ -29,6 +31,19 @@ function App() {
 
   const blue = teamOnSide(game, 'blue')
   const red = teamOnSide(game, 'red')
+
+  const suggestions = useMemo(() => {
+    if (!stats || !step || !isLatest) return []
+    const acting = teamOnSide(game, step.side)
+    const other: TeamKey = acting === 'A' ? 'B' : 'A'
+    return suggest({
+      kind: step.kind,
+      stats,
+      unavailable,
+      team: findTeam(stats, names[acting]),
+      opponent: findTeam(stats, names[other]),
+    })
+  }, [stats, step, isLatest, game, unavailable, names])
 
   return (
     <main className="min-h-screen bg-slate-950 text-slate-100">
@@ -190,13 +205,22 @@ function App() {
             teamStat={findTeam(stats, names[blue])}
             unavailable={unavailable}
           />
-          <ChampionGrid
-            unavailable={unavailable}
-            teamNames={names}
-            disabled={!isLatest || draftDone}
-            onChoose={s.choose}
-            stats={stats}
-          />
+          <div className="space-y-3 min-w-0">
+            {suggestions.length > 0 && step && (
+              <Suggestions
+                title={`Suggested ${step.kind === 'ban' ? 'bans' : 'picks'} for ${names[teamOnSide(game, step.side)]}`}
+                suggestions={suggestions}
+                onChoose={s.choose}
+              />
+            )}
+            <ChampionGrid
+              unavailable={unavailable}
+              teamNames={names}
+              disabled={!isLatest || draftDone}
+              onChoose={s.choose}
+              stats={stats}
+            />
+          </div>
           <TeamPanel
             side="red"
             teamName={names[red]}

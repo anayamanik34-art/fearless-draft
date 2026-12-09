@@ -1,0 +1,27 @@
+# How AI tools helped build Fearless Draft
+
+A running log of where AI assistants were used in this project, for the hackathon's AI bonus.
+Add a line each time an AI tool does something meaningful. Be specific: what you asked, what it did, what you changed.
+
+## Tools
+
+- **Claude Code** (Anthropic): coding agent working on this computer.
+- **Junie** (JetBrains): AI coding agent inside WebStorm.
+- **WebStorm** (JetBrains): IDE used to run, read and edit the code.
+
+Data rule followed with every tool: the GRID data is never uploaded or committed, and data-sharing / training
+options are turned off in WebStorm (Settings > Appearance & Behavior > System Settings > Data Sharing).
+
+## Log
+
+| Date | Tool | What it did |
+|---|---|---|
+| 2026-12-08 | Claude Code | Installed JetBrains Toolbox, created the React + TypeScript + Tailwind project, set up `.gitignore` and `STL_DATA_DIR` so the licensed data stays outside the repo. |
+| 2026-12-08 | Claude Code | Built the first version: pro draft order, Best of 3/5 series, champion search, the Fearless lock rule, saving in the browser. |
+| 2026-12-09 | Claude Code | Wrote `npm run stats`, which turns `meta/games.csv` and `meta/rosters.csv` into pick rates, win rates and team comfort picks, kept in an ignored folder. |
+| 2026-12-09 | Claude Code | Added pick and ban suggestions that explain themselves (team history, pro pick rate, win rate, denying the opponent). |
+| | Junie | _Add your Junie tasks here, for example: "asked Junie to add tests for `src/draft/rules.ts`"._ |
+
+## What worked well / what didn't
+
+_Fill in near the end: where AI saved time, where you had to correct it, and what you'd do differently._

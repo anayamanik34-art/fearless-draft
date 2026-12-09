@@ -3,13 +3,31 @@
 A League of Legends **Fearless Draft** organizer for the Sky's The Limit 2026 (Cloud9 x JetBrains) hackathon.
 Built with React, TypeScript, Vite and Tailwind CSS.
 
-## What it does
+## The problem
 
-- Pick a Best of 3 or Best of 5 series and name the two teams.
-- Each game follows the standard pro draft order: 3 bans each, 3 picks, 2 more bans each, 2 more picks (20 steps).
-- **Fearless rule:** a champion picked in any earlier game is locked (🔒) for both teams for the rest of the series. Bans reset every game.
-- Search champions by name (`khazix` finds Kha'Zix; press Enter when only one matches). Undo, skip a ban, swap sides.
-- The series is saved in your browser, so refreshing the page keeps it.
+In **Fearless Draft**, any champion a team picks in a game can't be picked again by either team for the rest of the series.
+By Game 3 or Game 5, a large part of each team's favourite champions is gone, and coaches have to track
+dozens of locked champions while planning around a pool that shrinks every game. Doing that on paper or in a
+spreadsheet is slow and easy to get wrong in the middle of a series.
+
+**Fearless Draft** keeps track of the series for you, applies the rule automatically, and uses real pro match
+data to show what each team is likely to play with the champions that are still available.
+
+## Key features
+
+1. **Series tracker with the real draft order.** Best of 3 or Best of 5, the standard 20-step pro pick and ban
+   order, undo, skipped bans and side swaps. The loser of a game gets blue side next by default.
+2. **The Fearless rule built in.** Champions picked earlier in the series are locked (🔒) for both teams, with
+   who picked them and in which game. Bans reset every game.
+3. **Pro-play insight.** Pick rates and win rates for every champion, and each real team's most-played
+   champions, built from LCK, LEC, LTA and LCS games in the hackathon's GRID data. Comfort picks lost to
+   Fearless are crossed out.
+4. **Pick and ban suggestions.** On every turn, the tool suggests champions that are still available, and says
+   why: the team's own history with the champion, how often pros pick it, and how often it wins. On ban turns it
+   suggests the opponent's comfort picks.
+
+Other details: search champions by name (`khazix` finds Kha'Zix; press Enter when only one matches), and the
+series is saved in your browser, so refreshing the page keeps it.
 
 ## Run it
 
