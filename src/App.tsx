@@ -61,7 +61,7 @@ function App() {
             <p className="text-xs text-slate-500">
               {stats
                 ? `Pro stats from ${stats.totalGames} LCK, LEC, LTA and LCS games. Type a real team name to see their most-played champions.`
-                : 'Pro stats are off. Run npm run stats to turn them on.'}
+                : 'Pro stats (suggestions, team comfort picks) use licensed match data, so they only run on your own computer: see the README.'}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
