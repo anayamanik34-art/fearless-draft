@@ -20,7 +20,10 @@ options are turned off in WebStorm (Settings > Appearance & Behavior > System Se
 | 2026-12-08 | Claude Code | Built the first version: pro draft order, Best of 3/5 series, champion search, the Fearless lock rule, saving in the browser. |
 | 2026-12-09 | Claude Code | Wrote `npm run stats`, which turns `meta/games.csv` and `meta/rosters.csv` into pick rates, win rates and team comfort picks, kept in an ignored folder. |
 | 2026-12-09 | Claude Code | Added pick and ban suggestions that explain themselves (team history, pro pick rate, win rate, denying the opponent). |
-| | Junie | _Add your Junie tasks here, for example: "asked Junie to add tests for `src/draft/rules.ts`"._ |
+| 2026-12-09 | Junie | Added champion pictures to the draft board. |
+| 2026-12-09 | Junie | Added the Riot Games disclaimer notice to the page footer. |
+| 2026-12-09 | Junie | Added saved per-team colours and applied them to team names, panel borders and scores. |
+| 2026-12-09 | Junie | Added a series history showing completed games, winners, picks and bans. |
 
 ## What worked well / what didn't
 
