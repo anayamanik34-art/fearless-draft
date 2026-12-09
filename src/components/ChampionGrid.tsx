@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { CHAMPIONS } from '../data/champions'
+import { championImage } from '../data/championImage'
 import type { TeamKey, Unavailable } from '../draft/rules'
 import { pct, type ChampStat, type Stats } from '../draft/useStats'
 
@@ -96,7 +97,14 @@ export function ChampionGrid({ unavailable, teamNames, disabled, onChoose, stats
                 disabled && !u ? 'opacity-50 cursor-not-allowed hover:border-slate-700 hover:bg-slate-800' : '',
               ].join(' ')}
             >
-              <span className="block truncate">
+              <img
+                src={`https://ddragon.leagueoflegends.com/cdn/16.23.1/img/champion/${championImage(c)}.png`}
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+                className={`mx-auto mb-1 size-12 rounded object-cover ${u ? 'grayscale' : ''}`}
+              />
+              <span className="block truncate text-center">
                 {fearless && <span aria-hidden>🔒 </span>}
                 {c}
               </span>

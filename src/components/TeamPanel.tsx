@@ -1,4 +1,5 @@
 import { DRAFT_ORDER, NO_BAN, type Game, type Side, type Unavailable } from '../draft/rules'
+import { championImage } from '../data/championImage'
 import { pct, type TeamStat } from '../draft/useStats'
 
 interface Props {
@@ -45,7 +46,7 @@ export function TeamPanel({ side, teamName, game, stepIndex, teamStat, unavailab
           {picks.map((st) => (
             <li key={st.i} className="flex items-center gap-2">
               <span className="w-6 text-xs text-slate-500">P{st.slot}</span>
-              <Slot value={game.actions[st.i]} active={st.i === stepIndex} />
+              <Slot value={game.actions[st.i]} active={st.i === stepIndex} showChampionImage />
             </li>
           ))}
         </ol>
@@ -82,20 +83,31 @@ export function TeamPanel({ side, teamName, game, stepIndex, teamStat, unavailab
   )
 }
 
-function Slot({ value, active, small }: { value: string | null; active: boolean; small?: boolean }) {
+function Slot({ value, active, small, showChampionImage }: { value: string | null; active: boolean; small?: boolean; showChampionImage?: boolean }) {
   const text = value === NO_BAN ? 'No ban' : (value ?? '')
+  const hasChampionImage = showChampionImage && value !== null && value !== NO_BAN
   return (
     <div
       title={text}
       className={[
         'flex-1 rounded-md border px-2 truncate',
+        hasChampionImage ? 'flex items-center gap-2 text-left' : '',
         small ? 'h-9 text-[11px] leading-9 text-center' : 'h-10 leading-10 text-sm',
         active ? 'border-amber-400 bg-amber-400/10 animate-pulse' : 'border-slate-700 bg-slate-900',
         value === NO_BAN ? 'text-slate-500 italic' : '',
         small && value && value !== NO_BAN ? 'line-through text-slate-300' : '',
       ].join(' ')}
     >
-      {text}
+      {hasChampionImage && (
+        <img
+          src={`https://ddragon.leagueoflegends.com/cdn/16.23.1/img/champion/${championImage(value)}.png`}
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          className="size-8 rounded object-cover"
+        />
+      )}
+      <span className={hasChampionImage ? 'min-w-0 truncate' : ''}>{text}</span>
     </div>
   )
 }
