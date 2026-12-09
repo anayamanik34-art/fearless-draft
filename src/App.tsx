@@ -15,6 +15,7 @@ import { useSeries } from './draft/useSeries'
 import { findTeam, useStats } from './draft/useStats'
 import { suggest } from './draft/suggest'
 import { Suggestions } from './components/Suggestions'
+import { ComfortTracker } from './components/ComfortTracker'
 
 const btn = 'rounded-md border border-slate-600 px-3 py-1 text-sm hover:bg-slate-800'
 
@@ -319,6 +320,8 @@ function App() {
             </ol>
           )}
         </section>
+
+        {stats && <ComfortTracker series={series} stats={stats} />}
 
         {/* Fearless pool */}
         <section className="rounded-lg border border-slate-800 p-4">

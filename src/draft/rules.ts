@@ -95,6 +95,20 @@ export function seriesWinner(series: Series): TeamKey | null {
   return null
 }
 
+/** Every champion picked so far in the series (all games, including the current one). */
+export function picksInSeries(series: Series): Map<string, { game: number; team: TeamKey }> {
+  const out = new Map<string, { game: number; team: TeamKey }>()
+  series.games.forEach((game, gi) => {
+    game.actions.forEach((champ, i) => {
+      const step = DRAFT_ORDER[i]
+      if (champ && champ !== NO_BAN && step.kind === 'pick' && !out.has(champ)) {
+        out.set(champ, { game: gi + 1, team: teamOnSide(game, step.side) })
+      }
+    })
+  })
+  return out
+}
+
 export type Unavailable =
   | { reason: 'fearless'; game: number; team: TeamKey }
   | { reason: 'picked'; team: TeamKey }

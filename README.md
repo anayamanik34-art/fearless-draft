@@ -25,6 +25,8 @@ data to show what each team is likely to play with the champions that are still 
 4. **Pick and ban suggestions.** On every turn, the tool suggests champions that are still available, and says
    why: the team's own history with the champion, how often pros pick it, and how often it wins. On ban turns it
    suggests the opponent's comfort picks.
+5. **Comfort picks lost to Fearless.** For real teams, a tracker shows how many of their 10 most-played champions
+   the series has already used up, and which ones the opponent took from them.
 
 Other details: search champions by name (`khazix` finds Kha'Zix; press Enter when only one matches), and the
 series is saved in your browser, so refreshing the page keeps it.
