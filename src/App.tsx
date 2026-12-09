@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { ChampionGrid } from './components/ChampionGrid'
 import { TeamPanel } from './components/TeamPanel'
+import { championImage } from './data/championImage'
 import {
   DRAFT_ORDER,
   NO_BAN,
@@ -22,6 +23,7 @@ function App() {
   const stats = useStats()
   const { series, game, stepIndex, isLatest } = s
   const names = series.teamNames
+  const colors = series.teamColors
   const step = stepIndex === -1 ? null : DRAFT_ORDER[stepIndex]
   const draftDone = step === null
   const champWinner = seriesWinner(series)
@@ -63,15 +65,23 @@ function App() {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {(['A', 'B'] as TeamKey[]).map((t) => (
-              <input
-                key={t}
-                value={names[t]}
-                onChange={(e) => s.renameTeam(t, e.target.value)}
-                aria-label={`Team ${t} name`}
-                list="pro-teams"
-                placeholder="Team name"
-                className="w-36 rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-sm"
-              />
+              <div key={t} className="flex items-center gap-1">
+                <input
+                  type="color"
+                  value={colors[t]}
+                  onChange={(e) => s.setTeamColor(t, e.target.value)}
+                  aria-label={`Team ${t} color`}
+                  className="size-8 cursor-pointer rounded border border-slate-700 bg-slate-900 p-1"
+                />
+                <input
+                  value={names[t]}
+                  onChange={(e) => s.renameTeam(t, e.target.value)}
+                  aria-label={`Team ${t} name`}
+                  list="pro-teams"
+                  placeholder="Team name"
+                  className="w-36 rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-sm"
+                />
+              </div>
             ))}
             {stats && (
               <datalist id="pro-teams">
@@ -104,7 +114,8 @@ function App() {
         {/* Score and game tabs */}
         <nav className="flex flex-wrap items-center gap-3">
           <span className="text-lg font-semibold">
-            {names.A} {winsFor(series, 'A')} – {winsFor(series, 'B')} {names.B}
+            <span style={{ color: colors.A }}>{names.A}</span> {winsFor(series, 'A')} – {winsFor(series, 'B')}{' '}
+            <span style={{ color: colors.B }}>{names.B}</span>
           </span>
           <div className="flex flex-wrap gap-1">
             {Array.from({ length: series.bestOf }, (_, i) => {
@@ -121,14 +132,14 @@ function App() {
                   ].join(' ')}
                 >
                   Game {i + 1}
-                  {g?.winner && <span className="text-slate-400"> · {names[g.winner]}</span>}
+                  {g?.winner && <span style={{ color: colors[g.winner] }}> · {names[g.winner]}</span>}
                 </button>
               )
             })}
           </div>
           {champWinner && (
             <span className="rounded-md bg-emerald-500/15 border border-emerald-500 px-3 py-1 text-sm text-emerald-300">
-              🏆 {names[champWinner]} wins the series
+              🏆 <span style={{ color: colors[champWinner] }}>{names[champWinner]}</span> wins the series
             </span>
           )}
         </nav>
@@ -146,7 +157,7 @@ function App() {
         <div className="rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 flex flex-wrap items-center gap-3">
           {step ? (
             <p className="font-medium">
-              <span className={step.side === 'blue' ? 'text-sky-300' : 'text-rose-300'}>
+              <span style={{ color: colors[teamOnSide(game, step.side)] }}>
                 {names[teamOnSide(game, step.side)]}
               </span>{' '}
               to {step.kind} ({step.kind} {step.slot}) · step {stepIndex + 1} of {DRAFT_ORDER.length}
@@ -180,6 +191,7 @@ function App() {
                   className={`rounded-md border px-3 py-1 text-sm ${
                     game.winner === t ? 'border-emerald-500 bg-emerald-500/15' : 'border-slate-600 hover:bg-slate-800'
                   }`}
+                  style={{ color: colors[t] }}
                 >
                   {names[t]} won
                 </button>
@@ -200,6 +212,7 @@ function App() {
           <TeamPanel
             side="blue"
             teamName={names[blue]}
+            teamColor={colors[blue]}
             game={game}
             stepIndex={isLatest ? stepIndex : -1}
             teamStat={findTeam(stats, names[blue])}
@@ -224,12 +237,88 @@ function App() {
           <TeamPanel
             side="red"
             teamName={names[red]}
+            teamColor={colors[red]}
             game={game}
             stepIndex={isLatest ? stepIndex : -1}
             teamStat={findTeam(stats, names[red])}
             unavailable={unavailable}
           />
         </div>
+
+        {/* Completed games */}
+        <section className="rounded-lg border border-slate-800 p-4">
+          <h2 className="font-semibold mb-3">Series so far</h2>
+          {series.games.every((finishedGame) => !finishedGame.winner) ? (
+            <p className="text-sm text-slate-500">No finished games yet.</p>
+          ) : (
+            <ol className="space-y-3">
+              {series.games.map((finishedGame, gameIndex) => {
+                if (!finishedGame.winner) return null
+                return (
+                  <li key={gameIndex} className="rounded-lg border border-slate-800 bg-slate-900/50 p-3">
+                    <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                      <span className="font-semibold">Game {gameIndex + 1}</span>
+                      <span>
+                        Winner: <span style={{ color: colors[finishedGame.winner] }}>{names[finishedGame.winner]}</span>
+                      </span>
+                    </div>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      {(['A', 'B'] as TeamKey[]).map((team) => {
+                        const teamSteps = DRAFT_ORDER.map((draftStep, i) => ({ ...draftStep, i })).filter(
+                          (draftStep) => teamOnSide(finishedGame, draftStep.side) === team,
+                        )
+                        const picks = teamSteps
+                          .filter((draftStep) => draftStep.kind === 'pick')
+                          .map((draftStep) => finishedGame.actions[draftStep.i])
+                          .filter((champion): champion is string => Boolean(champion) && champion !== NO_BAN)
+                        const bans = teamSteps
+                          .filter((draftStep) => draftStep.kind === 'ban')
+                          .map((draftStep) => finishedGame.actions[draftStep.i])
+                          .filter((champion): champion is string => Boolean(champion) && champion !== NO_BAN)
+
+                        return (
+                          <div key={team} className="min-w-0">
+                            <p className="mb-1 truncate text-sm font-medium" style={{ color: colors[team] }}>
+                              {names[team]}
+                            </p>
+                            <div className="flex flex-wrap gap-1.5">
+                              {picks.map((champion, i) => (
+                                <img
+                                  key={`${champion}-${i}`}
+                                  src={`https://ddragon.leagueoflegends.com/cdn/16.23.1/img/champion/${championImage(champion)}.png`}
+                                  alt={champion}
+                                  title={champion}
+                                  loading="lazy"
+                                  className="size-9 rounded border-2 object-cover"
+                                  style={{ borderColor: colors[team] }}
+                                />
+                              ))}
+                            </div>
+                            {bans.length > 0 && (
+                              <div className="mt-2 flex items-center gap-1.5">
+                                <span className="text-xs text-slate-500">Bans</span>
+                                {bans.map((champion, i) => (
+                                  <img
+                                    key={`${champion}-${i}`}
+                                    src={`https://ddragon.leagueoflegends.com/cdn/16.23.1/img/champion/${championImage(champion)}.png`}
+                                    alt={champion}
+                                    title={`Ban: ${champion}`}
+                                    loading="lazy"
+                                    className="size-5 rounded object-cover opacity-40 grayscale"
+                                  />
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        )
+                      })}
+                    </div>
+                  </li>
+                )
+              })}
+            </ol>
+          )}
+        </section>
 
         {/* Fearless pool */}
         <section className="rounded-lg border border-slate-800 p-4">
@@ -249,6 +338,9 @@ function App() {
           )}
         </section>
       </div>
+      <footer className="mx-auto max-w-7xl px-4 pb-4 text-xs text-slate-500 md:px-6">
+        Fearless Draft isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
+      </footer>
     </main>
   )
 }

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import {
   DRAFT_ORDER,
+  DEFAULT_TEAM_COLORS,
   NO_BAN,
   newGame,
   newSeries,
@@ -15,12 +16,24 @@ import {
 
 const STORAGE_KEY = 'fearless-draft:series:v1'
 
+function storedColor(color: unknown, fallback: string): string {
+  return typeof color === 'string' && /^#[\da-f]{6}$/i.test(color) ? color : fallback
+}
+
 function load(): Series {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (raw) {
       const s = JSON.parse(raw) as Series
-      if (Array.isArray(s.games) && s.games.length > 0) return s
+      if (Array.isArray(s.games) && s.games.length > 0) {
+        return {
+          ...s,
+          teamColors: {
+            A: storedColor(s.teamColors?.A, DEFAULT_TEAM_COLORS.A),
+            B: storedColor(s.teamColors?.B, DEFAULT_TEAM_COLORS.B),
+          },
+        }
+      }
     }
   } catch {
     // Broken saved data: start fresh.
@@ -95,8 +108,12 @@ export function useSeries() {
       setSeries((s) => ({ ...s, teamNames: { ...s.teamNames, [team]: name } }))
     },
 
+    setTeamColor(team: TeamKey, color: string) {
+      setSeries((s) => ({ ...s, teamColors: { ...s.teamColors, [team]: color } }))
+    },
+
     reset(bestOf: 3 | 5) {
-      setSeries((s) => ({ ...newSeries(bestOf), teamNames: s.teamNames }))
+      setSeries((s) => ({ ...newSeries(bestOf), teamNames: s.teamNames, teamColors: s.teamColors }))
     },
   }
 }

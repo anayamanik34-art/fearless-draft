@@ -5,6 +5,7 @@ import { pct, type TeamStat } from '../draft/useStats'
 interface Props {
   side: Side
   teamName: string
+  teamColor: string
   game: Game
   stepIndex: number
   /** This team's pro-play history, if the name matches a real team. */
@@ -13,22 +14,22 @@ interface Props {
 }
 
 const sideStyles = {
-  blue: { title: 'text-sky-300', border: 'border-sky-500', bg: 'bg-sky-950/40' },
-  red: { title: 'text-rose-300', border: 'border-rose-500', bg: 'bg-rose-950/40' },
+  blue: { title: 'text-sky-300', bg: 'bg-sky-950/40' },
+  red: { title: 'text-rose-300', bg: 'bg-rose-950/40' },
 }
 
 /** One team's bans and picks for the current game. */
-export function TeamPanel({ side, teamName, game, stepIndex, teamStat, unavailable }: Props) {
+export function TeamPanel({ side, teamName, teamColor, game, stepIndex, teamStat, unavailable }: Props) {
   const s = sideStyles[side]
   const steps = DRAFT_ORDER.map((step, i) => ({ ...step, i })).filter((st) => st.side === side)
   const bans = steps.filter((st) => st.kind === 'ban')
   const picks = steps.filter((st) => st.kind === 'pick')
 
   return (
-    <section className={`rounded-xl border ${s.border} ${s.bg} p-4 space-y-4`}>
+    <section className={`rounded-xl border ${s.bg} p-4 space-y-4`} style={{ borderColor: teamColor }}>
       <header>
         <p className={`text-xs uppercase tracking-widest ${s.title}`}>{side} side</p>
-        <h2 className="text-xl font-semibold truncate">{teamName}</h2>
+        <h2 className="text-xl font-semibold truncate" style={{ color: teamColor }}>{teamName}</h2>
       </header>
 
       <div>

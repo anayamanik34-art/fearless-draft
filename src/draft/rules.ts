@@ -4,6 +4,8 @@ export type TeamKey = 'A' | 'B'
 export type Side = 'blue' | 'red'
 export type ActionKind = 'ban' | 'pick'
 
+export const DEFAULT_TEAM_COLORS: Record<TeamKey, string> = { A: '#38bdf8', B: '#f43f5e' }
+
 export interface DraftStep {
   side: Side
   kind: ActionKind
@@ -53,6 +55,7 @@ export interface Game {
 export interface Series {
   bestOf: 3 | 5
   teamNames: Record<TeamKey, string>
+  teamColors: Record<TeamKey, string>
   games: Game[]
   currentGame: number
 }
@@ -62,7 +65,13 @@ export function newGame(blueTeam: TeamKey): Game {
 }
 
 export function newSeries(bestOf: 3 | 5 = 3): Series {
-  return { bestOf, teamNames: { A: 'Team A', B: 'Team B' }, games: [newGame('A')], currentGame: 0 }
+  return {
+    bestOf,
+    teamNames: { A: 'Team A', B: 'Team B' },
+    teamColors: { ...DEFAULT_TEAM_COLORS },
+    games: [newGame('A')],
+    currentGame: 0,
+  }
 }
 
 export function teamOnSide(game: Game, side: Side): TeamKey {
