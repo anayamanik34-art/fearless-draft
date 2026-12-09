@@ -11,11 +11,13 @@ import {
   type TeamKey,
 } from './draft/rules'
 import { useSeries } from './draft/useSeries'
+import { findTeam, useStats } from './draft/useStats'
 
 const btn = 'rounded-md border border-slate-600 px-3 py-1 text-sm hover:bg-slate-800'
 
 function App() {
   const s = useSeries()
+  const stats = useStats()
   const { series, game, stepIndex, isLatest } = s
   const names = series.teamNames
   const step = stepIndex === -1 ? null : DRAFT_ORDER[stepIndex]
@@ -38,6 +40,11 @@ function App() {
             <p className="text-sm text-slate-400">
               Champions picked in earlier games are locked for the rest of the series.
             </p>
+            <p className="text-xs text-slate-500">
+              {stats
+                ? `Pro stats from ${stats.totalGames} LCK, LEC, LTA and LCS games. Type a real team name to see their most-played champions.`
+                : 'Pro stats are off. Run npm run stats to turn them on.'}
+            </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {(['A', 'B'] as TeamKey[]).map((t) => (
@@ -46,9 +53,18 @@ function App() {
                 value={names[t]}
                 onChange={(e) => s.renameTeam(t, e.target.value)}
                 aria-label={`Team ${t} name`}
+                list="pro-teams"
+                placeholder="Team name"
                 className="w-36 rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-sm"
               />
             ))}
+            {stats && (
+              <datalist id="pro-teams">
+                {stats.teams.map((t) => (
+                  <option key={t.name} value={t.name} />
+                ))}
+              </datalist>
+            )}
             <select
               value={series.bestOf}
               aria-label="Series length"
@@ -166,14 +182,29 @@ function App() {
 
         {/* Board: blue | champions | red */}
         <div className="grid gap-4 lg:grid-cols-[16rem_1fr_16rem]">
-          <TeamPanel side="blue" teamName={names[blue]} game={game} stepIndex={isLatest ? stepIndex : -1} />
+          <TeamPanel
+            side="blue"
+            teamName={names[blue]}
+            game={game}
+            stepIndex={isLatest ? stepIndex : -1}
+            teamStat={findTeam(stats, names[blue])}
+            unavailable={unavailable}
+          />
           <ChampionGrid
             unavailable={unavailable}
             teamNames={names}
             disabled={!isLatest || draftDone}
             onChoose={s.choose}
+            stats={stats}
           />
-          <TeamPanel side="red" teamName={names[red]} game={game} stepIndex={isLatest ? stepIndex : -1} />
+          <TeamPanel
+            side="red"
+            teamName={names[red]}
+            game={game}
+            stepIndex={isLatest ? stepIndex : -1}
+            teamStat={findTeam(stats, names[red])}
+            unavailable={unavailable}
+          />
         </div>
 
         {/* Fearless pool */}

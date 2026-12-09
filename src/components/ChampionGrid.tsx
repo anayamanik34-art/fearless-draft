@@ -1,23 +1,40 @@
 import { useMemo, useState } from 'react'
 import { CHAMPIONS } from '../data/champions'
 import type { TeamKey, Unavailable } from '../draft/rules'
+import { pct, type ChampStat, type Stats } from '../draft/useStats'
 
 interface Props {
   unavailable: Map<string, Unavailable>
   teamNames: Record<TeamKey, string>
   disabled: boolean
   onChoose: (champion: string) => void
+  stats: Stats | null
 }
 
 /** Searchable grid of champion names. Locked ones are greyed out with the reason on hover. */
-export function ChampionGrid({ unavailable, teamNames, disabled, onChoose }: Props) {
+export function ChampionGrid({ unavailable, teamNames, disabled, onChoose, stats }: Props) {
   const [query, setQuery] = useState('')
   const [hideLocked, setHideLocked] = useState(false)
+  const [sortByPro, setSortByPro] = useState(false)
+
+  const statByName = useMemo(
+    () => new Map<string, ChampStat>((stats?.champions ?? []).map((c) => [c.name, c])),
+    [stats],
+  )
 
   const shown = useMemo(() => {
     const q = simplify(query)
-    return CHAMPIONS.filter((c) => simplify(c).includes(q)).filter((c) => !(hideLocked && unavailable.has(c)))
-  }, [query, hideLocked, unavailable])
+    const list = CHAMPIONS.filter((c) => simplify(c).includes(q)).filter((c) => !(hideLocked && unavailable.has(c)))
+    if (!sortByPro) return list
+    return [...list].sort((a, b) => (statByName.get(b)?.games ?? 0) - (statByName.get(a)?.games ?? 0))
+  }, [query, hideLocked, unavailable, sortByPro, statByName])
+
+  function proText(c: string): string {
+    if (!stats) return ''
+    const s = statByName.get(c)
+    if (!s) return '\nPro play: not picked'
+    return `\nPro play: picked in ${pct(s.games, stats.totalGames)} of ${stats.totalGames} games, won ${pct(s.wins, s.games)}`
+  }
 
   function reasonText(u: Unavailable): string {
     if (u.reason === 'fearless') return `Fearless: picked by ${teamNames[u.team]} in Game ${u.game}`
@@ -47,6 +64,12 @@ export function ChampionGrid({ unavailable, teamNames, disabled, onChoose }: Pro
           <input type="checkbox" checked={hideLocked} onChange={(e) => setHideLocked(e.target.checked)} />
           Hide unavailable
         </label>
+        {stats && (
+          <label className="flex items-center gap-2 text-sm text-slate-400">
+            <input type="checkbox" checked={sortByPro} onChange={(e) => setSortByPro(e.target.checked)} />
+            Most picked in pro play first
+          </label>
+        )}
       </div>
 
       <div className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-1.5 max-h-[60vh] overflow-y-auto pr-1">
@@ -58,7 +81,7 @@ export function ChampionGrid({ unavailable, teamNames, disabled, onChoose }: Pro
               key={c}
               type="button"
               disabled={disabled || !!u}
-              title={u ? reasonText(u) : c}
+              title={(u ? reasonText(u) : c) + proText(c)}
               onClick={() => {
                 onChoose(c)
                 setQuery('')
@@ -73,8 +96,15 @@ export function ChampionGrid({ unavailable, teamNames, disabled, onChoose }: Pro
                 disabled && !u ? 'opacity-50 cursor-not-allowed hover:border-slate-700 hover:bg-slate-800' : '',
               ].join(' ')}
             >
-              {fearless && <span aria-hidden>🔒 </span>}
-              {c}
+              <span className="block truncate">
+                {fearless && <span aria-hidden>🔒 </span>}
+                {c}
+              </span>
+              {stats && (
+                <span className="block text-[11px] text-slate-500 no-underline">
+                  {statByName.has(c) ? `${pct(statByName.get(c)!.games, stats.totalGames)} pick` : 'not picked'}
+                </span>
+              )}
             </button>
           )
         })}

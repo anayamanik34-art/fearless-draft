@@ -26,6 +26,9 @@ Keep it in its own folder next to this project and point to it with `STL_DATA_DI
 1. Copy `.env.example` to `.env.local` (this file is not committed).
 2. Set `STL_DATA_DIR` to your data folder (default `../stl-hackathon-2026-grid-starter`).
 3. Check it with `npm run check-data`.
+4. Run `npm run stats` to build pro-play stats (pick rates, win rates, each team's most-played champions).
+   They are written to `data-cache/`, which is ignored by git, and are only served by the local dev server.
+   They are never part of the built site, so a deployed copy runs without them.
 
 Before every commit, check what is staged: `git diff --cached --name-only`.
 

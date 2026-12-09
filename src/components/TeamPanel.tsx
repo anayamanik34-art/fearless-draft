@@ -1,10 +1,14 @@
-import { DRAFT_ORDER, NO_BAN, type Game, type Side } from '../draft/rules'
+import { DRAFT_ORDER, NO_BAN, type Game, type Side, type Unavailable } from '../draft/rules'
+import { pct, type TeamStat } from '../draft/useStats'
 
 interface Props {
   side: Side
   teamName: string
   game: Game
   stepIndex: number
+  /** This team's pro-play history, if the name matches a real team. */
+  teamStat?: TeamStat
+  unavailable: Map<string, Unavailable>
 }
 
 const sideStyles = {
@@ -13,7 +17,7 @@ const sideStyles = {
 }
 
 /** One team's bans and picks for the current game. */
-export function TeamPanel({ side, teamName, game, stepIndex }: Props) {
+export function TeamPanel({ side, teamName, game, stepIndex, teamStat, unavailable }: Props) {
   const s = sideStyles[side]
   const steps = DRAFT_ORDER.map((step, i) => ({ ...step, i })).filter((st) => st.side === side)
   const bans = steps.filter((st) => st.kind === 'ban')
@@ -46,6 +50,34 @@ export function TeamPanel({ side, teamName, game, stepIndex }: Props) {
           ))}
         </ol>
       </div>
+
+      {teamStat && (
+        <div>
+          <p className="text-xs text-slate-400 mb-1" title="From this team's pro games in the hackathon data">
+            Most played in pro ({teamStat.games} games)
+          </p>
+          <ul className="space-y-0.5 text-sm">
+            {teamStat.champions.slice(0, 8).map((c) => {
+              const u = unavailable.get(c.name)
+              return (
+                <li
+                  key={c.name}
+                  title={u?.reason === 'fearless' ? `Locked: picked in Game ${u.game}` : u ? `Already ${u.reason} this game` : ''}
+                  className={`flex justify-between gap-2 ${u ? 'text-slate-600 line-through' : ''}`}
+                >
+                  <span className="truncate">
+                    {u?.reason === 'fearless' && '🔒 '}
+                    {c.name}
+                  </span>
+                  <span className="text-slate-500 shrink-0">
+                    {c.games}× · {pct(c.wins, c.games)} won
+                  </span>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      )}
     </section>
   )
 }
