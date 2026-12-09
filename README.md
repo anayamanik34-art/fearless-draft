@@ -3,6 +3,8 @@
 A League of Legends **Fearless Draft** organizer for the Sky's The Limit 2026 (Cloud9 x JetBrains) hackathon.
 Built with React, TypeScript, Vite and Tailwind CSS.
 
+**Live demo:** https://fearless-draft-pi.vercel.app/ (the draft and the Fearless rule. Pro stats run locally only, see below.)
+
 ## The problem
 
 In **Fearless Draft**, any champion a team picks in a game can't be picked again by either team for the rest of the series.
