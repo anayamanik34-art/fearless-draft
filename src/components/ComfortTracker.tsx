@@ -22,7 +22,7 @@ export function ComfortTracker({ series, stats }: Props) {
       <section className="rounded-lg border border-slate-800 p-4">
         <h2 className="font-semibold mb-1">🎯 Comfort picks lost to Fearless</h2>
         <p className="text-sm text-slate-500">
-          Type a real team name above (for example Cloud9 Kia) to see how much of their usual champion pool is gone.
+          Select a team from the list above to see how much of their usual champion pool is gone.
         </p>
       </section>
     )
@@ -33,7 +33,7 @@ export function ComfortTracker({ series, stats }: Props) {
       <div>
         <h2 className="font-semibold">🎯 Comfort picks lost to Fearless</h2>
         <p className="text-xs text-slate-500">
-          Each team's {POOL_SIZE} most-played champions in pro play, and which ones this series has already used up.
+          Each team's {POOL_SIZE} most-played champions in match history, and which ones this series has already used up.
         </p>
       </div>
 
@@ -42,7 +42,7 @@ export function ComfortTracker({ series, stats }: Props) {
           if (!stat) {
             return (
               <p key={key} className="text-sm text-slate-500">
-                <span style={{ color: colors[key] }}>{names[key]}</span> isn't a team in the pro data.
+                <span style={{ color: colors[key] }}>{names[key]}</span> isn't a team in the match history.
               </p>
             )
           }
@@ -100,7 +100,7 @@ export function ComfortTracker({ series, stats }: Props) {
         })}
       </div>
       <p className="text-xs text-slate-500">
-        Grey: already used. Red border: the opponent took it. Numbers show games played in pro, or the game it was used in.
+        Grey: already used. Red border: the opponent took it. Numbers show games played, or the game it was used in.
       </p>
     </section>
   )

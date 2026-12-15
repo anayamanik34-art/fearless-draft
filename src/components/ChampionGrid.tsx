@@ -33,8 +33,8 @@ export function ChampionGrid({ unavailable, teamNames, disabled, onChoose, stats
   function proText(c: string): string {
     if (!stats) return ''
     const s = statByName.get(c)
-    if (!s) return '\nPro play: not picked'
-    return `\nPro play: picked in ${pct(s.games, stats.totalGames)} of ${stats.totalGames} games, won ${pct(s.wins, s.games)}`
+    if (!s) return '\nMatch history: not picked'
+    return `\nMatch history: picked in ${pct(s.games, stats.totalGames)} of ${stats.totalGames} games, won ${pct(s.wins, s.games)}`
   }
 
   function reasonText(u: Unavailable): string {
@@ -47,7 +47,7 @@ export function ChampionGrid({ unavailable, teamNames, disabled, onChoose, stats
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-3">
         <input
-          type="search"
+          type="search" aria-label="Search champions"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
@@ -68,11 +68,14 @@ export function ChampionGrid({ unavailable, teamNames, disabled, onChoose, stats
         {stats && (
           <label className="flex items-center gap-2 text-sm text-slate-400">
             <input type="checkbox" checked={sortByPro} onChange={(e) => setSortByPro(e.target.checked)} />
-            Most picked in pro play first
+            Most picked first
           </label>
         )}
       </div>
 
+      {shown.length === 1 && unavailable.has(shown[0]) && (
+        <p role="status" className="text-sm text-amber-200">{reasonText(unavailable.get(shown[0])!)}</p>
+      )}
       <div className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-1.5 max-h-[60vh] overflow-y-auto pr-1">
         {shown.map((c) => {
           const u = unavailable.get(c)
@@ -82,6 +85,7 @@ export function ChampionGrid({ unavailable, teamNames, disabled, onChoose, stats
               key={c}
               type="button"
               disabled={disabled || !!u}
+              aria-label={u ? c + ' · ' + reasonText(u) : c}
               title={(u ? reasonText(u) : c) + proText(c)}
               onClick={() => {
                 onChoose(c)
@@ -91,8 +95,8 @@ export function ChampionGrid({ unavailable, teamNames, disabled, onChoose, stats
                 'rounded-md border px-2 py-2 text-sm truncate text-left transition-colors',
                 u
                   ? fearless
-                    ? 'border-slate-800 bg-slate-900/60 text-slate-600 line-through cursor-not-allowed'
-                    : 'border-slate-800 bg-slate-900/60 text-slate-500 cursor-not-allowed'
+                    ? 'border-slate-800 bg-slate-900/60 text-slate-400 line-through cursor-not-allowed'
+                    : 'border-slate-800 bg-slate-900/60 text-slate-400 cursor-not-allowed'
                   : 'border-slate-700 bg-slate-800 hover:border-amber-400 hover:bg-slate-700',
                 disabled && !u ? 'opacity-50 cursor-not-allowed hover:border-slate-700 hover:bg-slate-800' : '',
               ].join(' ')}
@@ -109,14 +113,14 @@ export function ChampionGrid({ unavailable, teamNames, disabled, onChoose, stats
                 {c}
               </span>
               {stats && (
-                <span className="block text-[11px] text-slate-500 no-underline">
+                <span className="block text-[11px] text-slate-400 no-underline">
                   {statByName.has(c) ? `${pct(statByName.get(c)!.games, stats.totalGames)} pick` : 'not picked'}
                 </span>
               )}
             </button>
           )
         })}
-        {shown.length === 0 && <p className="text-slate-500 col-span-full">No champions match “{query}”.</p>}
+        {shown.length === 0 && <p className="text-slate-400 col-span-full">No champions match “{query}”.</p>}
       </div>
     </div>
   )

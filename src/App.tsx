@@ -1,4 +1,6 @@
-import { useMemo } from 'react'
+import { sample } from './draft/practice'
+import { CHAMPIONS } from './data/champions'
+import { useMemo, useState } from 'react'
 import { ChampionGrid } from './components/ChampionGrid'
 import { TeamPanel } from './components/TeamPanel'
 import { championImage } from './data/championImage'
@@ -20,8 +22,14 @@ import { ComfortTracker } from './components/ComfortTracker'
 const btn = 'rounded-md border border-slate-600 px-3 py-1 text-sm hover:bg-slate-800'
 
 function App() {
-  const s = useSeries()
-  const stats = useStats()
+  const [practice, setPractice] = useState(false)
+  return <Board key={String(practice)} practice={practice} toggle={() => setPractice(!practice)} />
+}
+
+function Board({ practice, toggle }: { practice: boolean, toggle: () => void }) {
+  const s = useSeries(practice)
+  const local = useStats()
+  const stats = practice ? sample : local
   const { series, game, stepIndex, isLatest } = s
   const names = series.teamNames
   const colors = series.teamColors
@@ -41,12 +49,13 @@ function App() {
     const other: TeamKey = acting === 'A' ? 'B' : 'A'
     return suggest({
       kind: step.kind,
+      limit: practice ? 3 : 5,
       stats,
       unavailable,
       team: findTeam(stats, names[acting]),
       opponent: findTeam(stats, names[other]),
     })
-  }, [stats, step, isLatest, game, unavailable, names])
+  }, [practice, stats, step, isLatest, game, unavailable, names])
 
   return (
     <main className="min-h-screen bg-slate-950 text-slate-100">
@@ -58,10 +67,10 @@ function App() {
             <p className="text-sm text-slate-400">
               Champions picked in earlier games are locked for the rest of the series.
             </p>
-            <p className="text-xs text-slate-500">
-              {stats
+            <p className="text-sm text-slate-300">
+              {practice ? 'Practice only · fictional teams and statistics. Changes are discarded on exit.' : stats
                 ? `Pro stats from ${stats.totalGames} LCK, LEC, LTA and LCS games. Type a real team name to see their most-played champions.`
-                : 'Pro stats (suggestions, team comfort picks) use licensed match data, so they only run on your own computer: see the README.'}
+                : 'Practice with fictional data or start your own series below.'}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -75,6 +84,8 @@ function App() {
                   className="size-8 cursor-pointer rounded border border-slate-700 bg-slate-900 p-1"
                 />
                 <input
+                  readOnly={practice}
+                  maxLength={32}
                   value={names[t]}
                   onChange={(e) => s.renameTeam(t, e.target.value)}
                   aria-label={`Team ${t} name`}
@@ -112,6 +123,17 @@ function App() {
           </div>
         </header>
 
+        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-700 bg-slate-900 p-3 text-sm">
+          <button className="rounded-md bg-amber-400 px-3 py-2 font-semibold text-slate-950 hover:bg-amber-300" onClick={toggle}>
+            {practice ? 'Exit practice' : 'Try Game 2'}
+          </button>
+          <strong>Game {series.currentGame + 1}</strong>
+          <span>{CHAMPIONS.length - unavailable.size} available</span>
+          <a href="#locks" className="text-amber-200 underline">{fearlessPool.length} Fearless locks</a>
+          {stats && <a href="#comfort" className="underline">Team comfort picks</a>}
+          {practice && <span className="text-amber-200">Fictional data</span>}
+          {s.saveFailed && <span role="alert">Browser storage unavailable. Changes may be lost on refresh.</span>}
+        </div>
         {/* Score and game tabs */}
         <nav className="flex flex-wrap items-center gap-3">
           <span className="text-lg font-semibold">
@@ -156,15 +178,15 @@ function App() {
 
         {/* Whose turn it is, plus actions */}
         <div className="rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 flex flex-wrap items-center gap-3">
-          {step ? (
-            <p className="font-medium">
+          {game.winner ? <p>Game {series.currentGame + 1} won by {names[game.winner]}</p> : step ? (
+            <p aria-live="polite" className="font-medium">
               <span style={{ color: colors[teamOnSide(game, step.side)] }}>
                 {names[teamOnSide(game, step.side)]}
               </span>{' '}
               to {step.kind} ({step.kind} {step.slot}) · step {stepIndex + 1} of {DRAFT_ORDER.length}
             </p>
           ) : (
-            <p className="font-medium">Draft complete. Who won Game {series.currentGame + 1}?</p>
+            <p aria-live="polite" className="font-medium">Draft complete. Who won Game {series.currentGame + 1}?</p>
           )}
 
           <div className="ml-auto flex flex-wrap gap-2">
@@ -227,7 +249,7 @@ function App() {
                 onChoose={s.choose}
               />
             )}
-            <ChampionGrid
+            <ChampionGrid key={series.currentGame}
               unavailable={unavailable}
               teamNames={names}
               disabled={!isLatest || draftDone}
@@ -250,7 +272,7 @@ function App() {
         <section className="rounded-lg border border-slate-800 p-4">
           <h2 className="font-semibold mb-3">Series so far</h2>
           {series.games.every((finishedGame) => !finishedGame.winner) ? (
-            <p className="text-sm text-slate-500">No finished games yet.</p>
+            <p className="text-sm text-slate-400">No finished games yet.</p>
           ) : (
             <ol className="space-y-3">
               {series.games.map((finishedGame, gameIndex) => {
@@ -297,7 +319,7 @@ function App() {
                             </div>
                             {bans.length > 0 && (
                               <div className="mt-2 flex items-center gap-1.5">
-                                <span className="text-xs text-slate-500">Bans</span>
+                                <span className="text-xs text-slate-400">Bans</span>
                                 {bans.map((champion, i) => (
                                   <img
                                     key={`${champion}-${i}`}
@@ -321,27 +343,27 @@ function App() {
           )}
         </section>
 
-        {stats && <ComfortTracker series={series} stats={stats} />}
+        {stats && <div id="comfort"><ComfortTracker series={series} stats={stats} /></div>}
 
         {/* Fearless pool */}
-        <section className="rounded-lg border border-slate-800 p-4">
+        <section id="locks" className="rounded-lg border border-slate-800 p-4">
           <h2 className="font-semibold mb-2">🔒 Locked by Fearless ({fearlessPool.length})</h2>
           {fearlessPool.length === 0 ? (
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-slate-400">
               Nothing yet. Champions picked in this game get locked from the next game on.
             </p>
           ) : (
             <ul className="flex flex-wrap gap-1.5 text-sm">
               {fearlessPool.map(([c, u]) => (
                 <li key={c} className="rounded bg-slate-800 px-2 py-0.5 text-slate-300">
-                  {c} <span className="text-slate-500">G{u.reason === 'fearless' ? u.game : ''}</span>
+                  {c} <span className="text-slate-400">G{u.reason === 'fearless' ? u.game + ' · ' + names[u.team] : ''}</span>
                 </li>
               ))}
             </ul>
           )}
         </section>
       </div>
-      <footer className="mx-auto max-w-7xl px-4 pb-4 text-xs text-slate-500 md:px-6">
+      <footer className="mx-auto max-w-7xl px-4 pb-4 text-xs text-slate-400 md:px-6">
         Fearless Draft isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
       </footer>
     </main>

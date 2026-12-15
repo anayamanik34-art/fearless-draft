@@ -1,5 +1,6 @@
 // Keeps the series in React state and saves it in the browser (localStorage),
 // so a refresh doesn't lose the draft.
+import { practiceSeries } from './practice'
 import { useEffect, useState } from 'react'
 import {
   DRAFT_ORDER,
@@ -41,12 +42,19 @@ function load(): Series {
   return newSeries()
 }
 
-export function useSeries() {
-  const [series, setSeries] = useState<Series>(load)
+export function useSeries(practice = false) {
+  const [series, setSeries] = useState<Series>(practice ? practiceSeries : load)
+  const [saveFailed, setSaveFailed] = useState(false)
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(series))
-  }, [series])
+    if (practice) return
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(series))
+      if (saveFailed) queueMicrotask(() => setSaveFailed(false))
+    } catch {
+      if (!saveFailed) queueMicrotask(() => setSaveFailed(true))
+    }
+  }, [series, practice, saveFailed])
 
   const game = series.games[series.currentGame]
 
@@ -61,7 +69,7 @@ export function useSeries() {
   }
 
   return {
-    series,
+    series, saveFailed,
     game,
     isLatest,
     stepIndex: nextStepIndex(game),

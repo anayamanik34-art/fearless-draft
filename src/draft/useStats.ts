@@ -23,6 +23,7 @@ export interface Stats {
 export function useStats(): Stats | null {
   const [stats, setStats] = useState<Stats | null>(null)
   useEffect(() => {
+    if (!import.meta.env.DEV) return
     fetch('/stats.json')
       .then((r) => (r.ok ? r.json() : null))
       .then(setStats)
