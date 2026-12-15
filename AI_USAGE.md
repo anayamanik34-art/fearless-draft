@@ -26,7 +26,8 @@ options are turned off in WebStorm (Settings > Appearance & Behavior > System Se
 | 2026-12-09 | Junie | Added a series history showing completed games, winners, picks and bans. |
 | 2026-12-09 | Junie | Added built-in Node tests for draft order, sides, scoring, pick history and Fearless availability rules. |
 | 2026-12-09 | Claude Code | Added the "Comfort picks lost to Fearless" tracker, and checked that all 173 champion picture links from Junie's work load. |
+| 2026-12-15 | OpenAI Codex | Added an isolated practice series, fictional statistics and lock explanations. Tested draft progression and saved-series restoration in Chromium. |
 
 ## What worked well / what didn't
 
-_Fill in near the end: where AI saved time, where you had to correct it, and what you'd do differently._
+The practice draft made it possible to test suggestions without publishing licensed data. The first version reused pro-play labels for fictional statistics. We changed those labels and added a visible practice notice to keep the two sources distinct.

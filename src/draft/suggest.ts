@@ -40,7 +40,7 @@ export function suggest({ kind, stats, unavailable, team, opponent, limit = 5 }:
     let score = p.games / stats.totalGames
     // A small bonus or penalty for winning more or less than half the time.
     score += (steadyWinRate(p) - 0.5) * 0.5
-    reasons.push(`Picked in ${pct(p.games, stats.totalGames)} of pro games, won ${pct(p.wins, p.games)}`)
+    reasons.push(`Picked in ${pct(p.games, stats.totalGames)} of recorded games, won ${pct(p.wins, p.games)}`)
 
     if (kind === 'pick') {
       const m = mine.get(name)

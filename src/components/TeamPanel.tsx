@@ -55,8 +55,8 @@ export function TeamPanel({ side, teamName, teamColor, game, stepIndex, teamStat
 
       {teamStat && (
         <div>
-          <p className="text-xs text-slate-400 mb-1" title="From this team's pro games in the hackathon data">
-            Most played in pro ({teamStat.games} games)
+          <p className="text-xs text-slate-400 mb-1" title="From this team's match history">
+            Most played ({teamStat.games} games)
           </p>
           <ul className="space-y-0.5 text-sm">
             {teamStat.champions.slice(0, 8).map((c) => {

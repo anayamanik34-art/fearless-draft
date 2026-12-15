@@ -129,3 +129,27 @@ test('unavailable champions distinguish Fearless locks from current-game picks a
   assert.equal(unavailable.has('Garen'), false)
   assert.equal(unavailable.has(NO_BAN), false)
 })
+import { practiceSeries, sample } from '../src/draft/practice.ts'
+import { CHAMPIONS } from '../src/data/champions.ts'
+
+test('practice opens Game 2 with ten prior picks locked and all ten bans available', () => {
+  const s = practiceSeries()
+  const locked = unavailableChampions(s, 1)
+  assert.equal(locked.size, 10)
+  assert.equal(nextStepIndex(s.games[1]), 0)
+  assert.equal(new Set(s.games[0].actions).size, 20)
+  s.games[0].actions.forEach((c, i) => {
+    assert.ok(CHAMPIONS.includes(c))
+    assert.equal(locked.has(c), DRAFT_ORDER[i].kind === 'pick')
+  })
+})
+
+test('fictional stats have five picks per team game and valid champion names', () => {
+  for (const t of sample.teams) {
+    assert.equal(t.champions.reduce((n,c) => n+c.games,0), t.games*5)
+    for (const c of t.champions) {
+      assert.ok(CHAMPIONS.includes(c.name))
+      assert.ok(c.wins <= c.games)
+    }
+  }
+})

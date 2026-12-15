@@ -3,7 +3,11 @@
 A League of Legends **Fearless Draft** organizer for the Sky's The Limit 2026 (Cloud9 x JetBrains) hackathon.
 Built with React, TypeScript, Vite and Tailwind CSS.
 
-**Live demo:** https://fearless-draft-pi.vercel.app/ (the draft and the Fearless rule. Pro stats run locally only, see below.)
+**Live demo:** https://fearless-draft-pi.vercel.app/
+
+Select **Try Game 2** for a disposable practice series with fictional teams and invented match statistics. Search for Ahri to see why she is locked, then search for Akali to see that a previous ban has expired. Try the recommended bans and picks, then open Team comfort picks. Exit practice to return to your own series. Refreshing ends practice.
+
+Licensed GRID statistics are available only in local development. The public practice example contains no GRID data.
 
 ## The problem
 
