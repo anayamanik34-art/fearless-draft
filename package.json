@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "test": "node --test tests/rules.test.js",
+    "test": "node --test tests/rules.test.js tests/persistence.test.js tests/suggest.test.js tests/lifecycle.test.js",
     "preview": "vite preview",
     "check-data": "node scripts/dataDir.ts",
     "stats": "node scripts/buildStats.ts"

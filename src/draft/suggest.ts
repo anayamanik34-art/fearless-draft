@@ -1,8 +1,8 @@
 // Suggests champions for the current pick or ban, using pro-play stats.
 // Kept simple on purpose so every suggestion can explain itself in plain words.
-import { CHAMPIONS } from '../data/champions'
-import type { ActionKind, Unavailable } from './rules'
-import { pct, type ChampStat, type Stats, type TeamStat } from './useStats'
+import { CHAMPIONS } from '../data/champions.ts'
+import type { ActionKind, Unavailable } from './rules.ts'
+import { pct, type ChampStat, type Stats, type TeamStat } from './useStats.ts'
 
 export interface Suggestion {
   champion: string
@@ -12,7 +12,7 @@ export interface Suggestion {
 
 interface Input {
   kind: ActionKind
-  stats: Stats
+  stats: Stats | null
   unavailable: Map<string, Unavailable>
   /** The team making this pick or ban (if it matches a real team). */
   team?: TeamStat
@@ -23,8 +23,10 @@ interface Input {
 
 /** Win rate pulled toward 50% when there are few games, so 2 wins out of 2 doesn't look perfect. */
 const steadyWinRate = (c: ChampStat) => (c.wins + 5) / (c.games + 10)
+const championOrder = new Map(CHAMPIONS.map((name, index) => [name, index]))
 
 export function suggest({ kind, stats, unavailable, team, opponent, limit = 5 }: Input): Suggestion[] {
+  if (!stats || stats.totalGames <= 0 || stats.champions.length === 0) return []
   const pro = new Map(stats.champions.map((c) => [c.name, c]))
   const mine = new Map(team?.champions.map((c) => [c.name, c]))
   const theirs = new Map(opponent?.champions.map((c) => [c.name, c]))
@@ -65,5 +67,5 @@ export function suggest({ kind, stats, unavailable, team, opponent, limit = 5 }:
     out.push({ champion: name, score, reasons })
   }
 
-  return out.sort((a, b) => b.score - a.score).slice(0, limit)
+  return out.sort((a, b) => b.score - a.score || championOrder.get(a.champion)! - championOrder.get(b.champion)!).slice(0, limit)
 }

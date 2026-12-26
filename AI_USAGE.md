@@ -9,8 +9,8 @@ Add a line each time an AI tool does something meaningful. Be specific: what you
 - **Junie** (JetBrains): AI coding agent inside WebStorm.
 - **WebStorm** (JetBrains): IDE used to run, read and edit the code.
 
-Data rule followed with every tool: the GRID data is never uploaded or committed, and data-sharing / training
-options are turned off in WebStorm (Settings > Appearance & Behavior > System Settings > Data Sharing).
+During the final release checks, local GRID metadata was unavailable and was not accessed. WebStorm data-sharing
+and training settings were not independently verified.
 
 ## Log
 
@@ -27,6 +27,8 @@ options are turned off in WebStorm (Settings > Appearance & Behavior > System Se
 | 2026-12-09 | Junie | Added built-in Node tests for draft order, sides, scoring, pick history and Fearless availability rules. |
 | 2026-12-09 | Claude Code | Added the "Comfort picks lost to Fearless" tracker, and checked that all 173 champion picture links from Junie's work load. |
 | 2026-12-15 | OpenAI Codex | Added an isolated practice series, fictional statistics and lock explanations. Tested draft progression and saved-series restoration in Chromium. |
+| 2026-12-25 | Junie (JetBrains) | Hardened local-storage restoration with saved-series validation and fresh-series fallback; added persistence and pick/ban recommendation regression tests, safe missing-stat handling and explicit tie ordering. |
+| 2026-12-25 | Junie (JetBrains) | Added regression coverage for draft undo, skipped bans, side swaps, winner and series progression, Fearless availability and practice-save isolation; inspected GRID aggregation keys without accessing licensed records. Local GRID metadata was unavailable, so the possible `game_id` collision remains unverified and aggregation was left unchanged. |
 
 ## What worked well / what didn't
 

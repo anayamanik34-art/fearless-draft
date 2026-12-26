@@ -8,6 +8,7 @@ Built with React, TypeScript, Vite and Tailwind CSS.
 Select **Try Game 2** for a disposable practice series with fictional teams and invented match statistics. Search for Ahri to see why she is locked, then search for Akali to see that a previous ban has expired. Try the recommended bans and picks, then open Team comfort picks. Exit practice to return to your own series. Refreshing ends practice.
 
 Licensed GRID statistics are available only in local development. The public practice example contains no GRID data.
+GRID processing was not verified for this release because the configured licensed metadata files were unavailable.
 
 ## The problem
 
@@ -16,8 +17,8 @@ By Game 3 or Game 5, a large part of each team's favourite champions is gone, an
 dozens of locked champions while planning around a pool that shrinks every game. Doing that on paper or in a
 spreadsheet is slow and easy to get wrong in the middle of a series.
 
-**Fearless Draft** keeps track of the series for you, applies the rule automatically, and uses real pro match
-data to show what each team is likely to play with the champions that are still available.
+**Fearless Draft** keeps track of the series and applies the rule automatically. When licensed GRID data is
+configured locally, it can also show pro-match context for champions that are still available.
 
 ## Key features
 
@@ -25,14 +26,13 @@ data to show what each team is likely to play with the champions that are still 
    order, undo, skipped bans and side swaps. The loser of a game gets blue side next by default.
 2. **The Fearless rule built in.** Champions picked earlier in the series are locked (🔒) for both teams, with
    who picked them and in which game. Bans reset every game.
-3. **Pro-play insight.** Pick rates and win rates for every champion, and each real team's most-played
-   champions, built from LCK, LEC, LTA and LCS games in the hackathon's GRID data. Comfort picks lost to
-   Fearless are crossed out.
+3. **Local pro-play insight.** With locally configured GRID data, the app can show pick rates and win rates for
+   champions and each represented team's most-played champions. Comfort picks lost to Fearless are crossed out.
 4. **Pick and ban suggestions.** On every turn, the tool suggests champions that are still available, and says
    why: the team's own history with the champion, how often pros pick it, and how often it wins. On ban turns it
    suggests the opponent's comfort picks.
-5. **Comfort picks lost to Fearless.** For real teams, a tracker shows how many of their 10 most-played champions
-   the series has already used up, and which ones the opponent took from them.
+5. **Comfort picks lost to Fearless.** For teams represented in local GRID statistics, a tracker shows how many
+   of their 10 most-played champions the series has already used up, and which ones the opponent took from them.
 
 Other details: search champions by name (`khazix` finds Kha'Zix; press Enter when only one matches), and the
 series is saved in your browser, so refreshing the page keeps it.

@@ -140,3 +140,56 @@ export function unavailableChampions(series: Series, gameIndex: number): Map<str
 
   return out
 }
+
+function updateLatestGame(series: Series, update: (game: Game) => Game): Series {
+  if (series.currentGame !== series.games.length - 1) return series
+  return {
+    ...series,
+    games: series.games.map((game, index) => index === series.currentGame ? update(game) : game),
+  }
+}
+
+export function chooseChampion(series: Series, champion: string): Series {
+  const game = series.games[series.currentGame]
+  const index = nextStepIndex(game)
+  if (index === -1) return series
+  if (champion !== NO_BAN && unavailableChampions(series, series.currentGame).has(champion)) return series
+  if (champion === NO_BAN && DRAFT_ORDER[index].kind !== 'ban') return series
+  return updateLatestGame(series, (current) => ({
+    ...current,
+    actions: current.actions.map((action, actionIndex) => actionIndex === index ? champion : action),
+  }))
+}
+
+export function undoDraftAction(series: Series): Series {
+  const game = series.games[series.currentGame]
+  const next = nextStepIndex(game)
+  const last = next === -1 ? DRAFT_ORDER.length - 1 : next - 1
+  if (last < 0) return series
+  return updateLatestGame(series, (current) => ({
+    ...current,
+    winner: null,
+    actions: current.actions.map((action, index) => index === last ? null : action),
+  }))
+}
+
+export function swapGameSides(series: Series): Series {
+  return updateLatestGame(series, (game) => ({
+    ...game,
+    blueTeam: game.blueTeam === 'A' ? 'B' : 'A',
+  }))
+}
+
+export function setGameWinner(series: Series, winner: TeamKey | null): Series {
+  return updateLatestGame(series, (game) => ({ ...game, winner }))
+}
+
+export function advanceSeries(series: Series): Series {
+  const current = series.games[series.currentGame]
+  if (!current.winner || seriesWinner(series)) return series
+  if (series.currentGame < series.games.length - 1) {
+    return { ...series, currentGame: series.currentGame + 1 }
+  }
+  const loser: TeamKey = current.winner === 'A' ? 'B' : 'A'
+  return { ...series, games: [...series.games, newGame(loser)], currentGame: series.currentGame + 1 }
+}
